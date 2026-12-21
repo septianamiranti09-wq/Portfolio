@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kopi Kelana – Demo Storefront</title>
+<meta name="claude:search" content="Demo toko online bergaya Shopify untuk alat kopi dan biji kopi. Pengunjung memfilter produk, menambah ke keranjang, memakai kode diskon, dan mengisi checkout dummy. Tampilan bersih dengan warna biru kobalt; mirip tema Dawn Shopify.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f3;--surface:#fff;--ink:#16232a;--muted:#5d6b72;--line:#d9dfdd;--accent:#2447f5;--accent-ink:#fff;--sand:#e6dfd0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181c;--surface:#192329;--ink:#eef2f1;--muted:#9aa9b0;--line:#2a373e;--accent:#6f89ff;--accent-ink:#0b1020;--sand:#2c2a24}}
+:root[data-theme="dark"]{--bg:#10181c;--surface:#192329;--ink:#eef2f1;--muted:#9aa9b0;--line:#2a373e;--accent:#6f89ff;--accent-ink:#0b1020;--sand:#2c2a24}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.1}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.logo{font:700 20px "Bricolage Grotesque",sans-serif}
+.cartbtn{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:8px 14px}
+.hero{padding:44px 20px 28px;max-width:960px;margin:auto}
+.hero h1{font-size:clamp(34px,8vw,64px);max-width:12ch}
+.hero p{color:var(--muted);max-width:46ch;margin:14px 0 0}
+.bar{max-width:960px;margin:0 auto;padding:0 20px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:6px 14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{max-width:960px;margin:auto;padding:0 20px 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.pic{height:150px;display:grid;place-items:center;background:var(--sand)}
+.pic i{display:block;background:var(--accent)}
+.info{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h3{font-size:18px}.info small{color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.add{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:7px 12px}
+aside{position:fixed;inset:0 0 0 auto;width:min(380px,100%);background:var(--surface);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;z-index:10;display:flex;flex-direction:column;padding:20px;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+aside.open{transform:none}
+@media (prefers-reduced-motion:reduce){aside{transition:none}}
+.items{flex:1;overflow:auto;margin:14px 0}
+.line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty button{width:26px;height:26px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:4px}
+.sum div{display:flex;justify-content:space-between;padding:2px 0}
+input{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;margin:4px 0 8px}
+.primary{width:100%;background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:12px;margin-top:8px}
+.close{background:none;border:0;color:var(--ink);font-size:22px}
+.msg{color:var(--muted);font-size:14px;min-height:20px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px}
+</style>
+</head>
+<body>
+<header><span class="logo">Kopi Kelana</span><button class="cartbtn" id="open">Keranjang (<span id="count">0</span>)</button></header>
+<section class="hero"><h1>Alat seduh dan biji kopi dari Nusantara</h1><p>Toko demo bergaya Shopify: filter produk, keranjang, kode diskon, dan checkout dummy. Tidak ada pembayaran sungguhan.</p></section>
+<div class="bar" id="filters"></div>
+<main class="grid" id="grid"></main>
+<footer>Project demo untuk portofolio. Data produk fiktif.</footer>
+
+<aside id="cart" aria-label="Keranjang">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="ctitle">Keranjang</h2><button class="close" id="close" aria-label="Tutup keranjang">×</button></div>
+<div class="items" id="items"></div>
+<div id="foot"></div>
+</aside>
+
+<script>
+const P=[
+{id:1,n:"Biji Gayo 250 g",c:"Biji",p:85000,s:"Aceh, sangrai medium",w:60,h:60,r:"50%"},
+{id:2,n:"Biji Toraja 250 g",c:"Biji",p:92000,s:"Sulawesi, sangrai light",w:60,h:60,r:"50% 50% 50% 8%"},
+{id:3,n:"Dripper Keramik V60",c:"Alat",p:145000,s:"Ukuran 02, putih",w:70,h:70,r:"0 0 50% 50%"},
+{id:4,n:"Teko Leher Angsa 600 ml",c:"Alat",p:289000,s:"Stainless steel",w:50,h:80,r:"12px"},
+{id:5,n:"Grinder Manual",c:"Alat",p:420000,s:"Burr baja, 25 g",w:46,h:84,r:"6px"},
+{id:6,n:"Tote Bag Kelana",c:"Merch",p:65000,s:"Kanvas tebal",w:70,h:76,r:"4px"}];
+const rp=n=>"Rp"+n.toLocaleString("id-ID");
+let cat="Semua",cart={},disc=0;
+const $=id=>document.getElementById(id);
+function filters(){const cs=["Semua","Biji","Alat","Merch"];$("filters").innerHTML=cs.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("")}
+function grid(){$("grid").innerHTML=P.filter(x=>cat==="Semua"||x.c===cat).map(x=>`<article class="card"><div class="pic"><i style="width:${x.w}px;height:${x.h}px;border-radius:${x.r}"></i></div><div class="info"><h3>${x.n}</h3><small>${x.s}</small><div class="row"><b>${rp(x.p)}</b><button class="add" data-a="${x.id}">Tambah</button></div></div></article>`).join("")}
+function sub(){return Object.entries(cart).reduce((t,[id,q])=>t+P.find(x=>x.id==id).p*q,0)}
+function render(){
+ const n=Object.values(cart).reduce((a,b)=>a+b,0);$("count").textContent=n;
+ const it=$("items");
+ it.innerHTML=n?Object.entries(cart).map(([id,q])=>{const x=P.find(p=>p.id==id);return `<div class="line"><div><b>${x.n}</b><div class="qty"><button data-q="${id}:-1" aria-label="Kurangi">−</button> ${q} <button data-q="${id}:1" aria-label="Tambah">+</button></div></div><b>${rp(x.p*q)}</b></div>`}).join(""):"<p class='msg'>Keranjang kosong. Tambahkan produk dari katalog.</p>";
+ const s=sub(),d=Math.round(s*disc),t=s-d;
+ $("foot").innerHTML=n?`<input id="code" placeholder="Kode diskon (coba KELANA10)"><div class="msg" id="cm">${disc?"Diskon 10% dipakai.":""}</div><div class="sum"><div><span>Subtotal</span><span>${rp(s)}</span></div><div><span>Diskon</span><span>-${rp(d)}</span></div><div><b>Total</b><b>${rp(t)}</b></div></div><button class="primary" id="apply" style="background:var(--ink);color:var(--bg)">Pakai kode</button><button class="primary" id="co">Lanjut ke checkout</button>`:"";
+}
+function checkout(){
+ $("ctitle").textContent="Checkout";
+ $("items").innerHTML=`<label>Nama<input id="nm" autocomplete="name"></label><label>Email<input id="em" type="email" autocomplete="email"></label><label>Alamat<input id="ad" autocomplete="street-address"></label><div class="msg" id="err"></div>`;
+ $("foot").innerHTML=`<button class="primary" id="pay">Bayar ${rp(sub()-Math.round(sub()*disc))} (dummy)</button>`;
+}
+function done(){
+ const no="KK-"+Math.floor(10000+Math.random()*90000);
+ cart={};disc=0;$("count").textContent=0;$("ctitle").textContent="Pesanan diterima";
+ $("items").innerHTML=`<p>Terima kasih. Nomor pesanan <b>${no}</b>. Ini hanya simulasi, tidak ada pembayaran.</p>`;$("foot").innerHTML="";
+}
+document.addEventListener("click",e=>{
+ const t=e.target;
+ if(t.dataset.c){cat=t.dataset.c;filters();grid()}
+ if(t.dataset.a){cart[t.dataset.a]=(cart[t.dataset.a]||0)+1;render();$("cart").classList.add("open")}
+ if(t.dataset.q){const[id,d]=t.dataset.q.split(":");cart[id]+=+d;if(cart[id]<=0)delete cart[id];render()}
+ if(t.id==="open"){$("ctitle").textContent="Keranjang";render();$("cart").classList.add("open")}
+ if(t.id==="close")$("cart").classList.remove("open");
+ if(t.id==="apply"){if($("code").value.trim().toUpperCase()==="KELANA10"){disc=.1;render()}else $("cm").textContent="Kode tidak dikenal. Coba KELANA10."}
+ if(t.id==="co")checkout();
+ if(t.id==="pay"){if(!$("nm").value||!/\S+@\S+/.test($("em").value)||!$("ad").value)$("err").textContent="Isi nama, email yang valid, dan alamat.";else done()}
+});
+filters();grid();render();
+</script>
+</body>
+</html>
